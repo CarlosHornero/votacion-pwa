@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Votación Pleno Municipal</title>
+https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css
+https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
+https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js</script>
+manifest.json
+<meta white; }
+    .btn-abstencion { background-color: #ffc107; color: black; }
+</style>
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Votación en el Pleno Municipal</h1>
+    <div id="partidos" class="mb-4"></div>
+    <div class="text-center mb-3">
+        <button class="btn btn-primary btn-lg" onclick="calcular()">Calcular</button>
+    </div>
+    <div id="resultado" class="mt-4 p-3 bg-white rounded shadow-sm">
+        <h4>Resultado</h4>
+        <p>A favor: <span id="favor">0</span></p>
+        <p>En contra: <span id="contra">0</span></p>
+        <p>Abstención: <span id="abstencion">0</span></p>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-success" onclick="exportPDF()">Exportar a PDF</button>
+        <button class="btn btn-info" onclick="exportExcel()">Exportar a Excel</button>
+    </div>
+</div>
+<script>
+const partidos = [
+    { nombre: "Junts", votos: 11 },
+    { nombre: "PSC", votos: 10 },
+    { nombre: "BEC", votos: 9 },
+    { nombre: "ERC", votos: 5 },
+    { nombre: "PP", votos: 4 },
+    { nombre: "Vox", votos: 2 }
+];
+const posiciones = {};
+function renderPartidos() {
+    const container = document.getElementById('partidos');
+    partidos.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card mb-2';
+        div.innerHTML = `
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>${p.nombre}</strong> <span class="badge bg-secondary">${p.votos} votos</span>
+                </div>
+                <div>
+                    <button class="btn btn-favor btn-sm" onclick="setPosicion('${p.nombre}', 'favor')">A favor</button>
+                    <button class="btn btn-contra btn-sm" onclick="setPosicion('${p.nombre}', 'contra')">En contra</button>
+                    <button class="btn btn-abstencion btn-sm" onclick="setPosicion('${p.nombre}', 'abstencion')">Abstención</button>
+                </div>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+function setPosicion(nombre, posicion) { posiciones[nombre] = posicion; }
+function calcular() {
+    let favor = 0, contra = 0, abstencion = 0;
+    partidos.forEach(p => {
+        if (posiciones[p.nombre] === 'favor') favor += p.votos;
+        else if (posiciones[p.nombre] === 'contra') contra += p.votos;
+        else if (posiciones[p.nombre] === 'abstencion') abstencion += p.votos;
+    });
+    document.getElementById('favor').textContent = favor;
+    document.getElementById('contra').textContent = contra;
+    document.getElementById('abstencion').textContent = abstencion;
+}
+function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.text("Resultado Votación Pleno Municipal", 10, 10);
+    doc.text(`A favor: ${document.getElementById('favor').textContent}`, 10, 20);
+    doc.text(`En contra: ${document.getElementById('contra').textContent}`, 10, 30);
+    doc.text(`Abstención: ${document.getElementById('abstencion').textContent}`, 10, 40);
+    doc.save("resultado_votacion.pdf");
+}
+function exportExcel() {
+    const data = [
+        ["Opción", "Votos"],
+        ["A favor", document.getElementById('favor').textContent],
+        ["En contra", document.getElementById('contra').textContent],
+        ["Abstención", document.getElementById('abstencion').textContent]
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Resultado");
+    XLSX.writeFile(wb, "resultado_votacion.xlsx");
+}
+renderPartidos();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').then(() => console.log('Service Worker registrado'));
+}
+</script>
+</body>
+</html>
